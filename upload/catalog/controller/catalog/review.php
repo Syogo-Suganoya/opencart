@@ -206,6 +206,9 @@ class Review extends \Opencart\System\Engine\Controller {
 
 			$this->model_catalog_review->addReview($product_id, $this->request->post);
 
+			// Invalidate the token so the same session and captcha cannot be replayed for further reviews
+			unset($this->session->data['review_token']);
+
 			$json['success'] = $this->language->get('text_success');
 		}
 
