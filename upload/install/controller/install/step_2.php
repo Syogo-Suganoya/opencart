@@ -54,27 +54,11 @@ class Step2 extends \Opencart\System\Engine\Controller {
 		$data['php_version'] = PHP_VERSION;
 		$data['version'] = version_compare(PHP_VERSION, '8.0', '>=');
 
-		$open_basedir = str_replace('\\', '/', ini_get('open_basedir')) . '/';
+		$required = $this->getOpenBasedirRequired();
 
-		$directory = rtrim(DIR_OPENCART, '/');
-
-		$required = substr($directory, 0, strrpos($directory, '/')) . '/';
-
-		if ($open_basedir) {
-			$data['open_basedir'] = false;
-
-			$directories = explode(',', $open_basedir, 1);
-
-			foreach ($directories as $directory) {
-				if (str_starts_with($directory, $required)) {
-					$data['open_basedir'] = true;
-				}
-			}
-		} else {
-			$data['open_basedir'] = true;
-		}
-
-		$data['open_basedir_current'] = $open_basedir;
+		// true when open_basedir is set and does not allow access to the required directory
+		$data['open_basedir'] = !$this->isOpenBasedirAllowed($required);
+		$data['open_basedir_current'] = (string)ini_get('open_basedir');
 		$data['open_basedir_required'] = $required;
 
 		$data['register_globals'] = ini_get('register_globals');
@@ -148,23 +132,9 @@ class Step2 extends \Opencart\System\Engine\Controller {
 			$json['error'] = $this->language->get('error_version');
 		}
 
-		$open_basedir = str_replace('\\', '/', ini_get('open_basedir'));
+		$required = $this->getOpenBasedirRequired();
 
-		$directory = rtrim(DIR_OPENCART, '/');
-
-		$required = substr($directory, 0, strrpos($directory, '/')) . '/';
-
-		if ($open_basedir) {
-			$data['open_basedir'] = false;
-
-			$directories = explode(',', $open_basedir);
-
-			foreach ($directories as $directory) {
-				if (str_starts_with($directory, $required)) {
-					$data['open_basedir'] = true;
-				}
-			}
-
+		if (!$this->isOpenBasedirAllowed($required)) {
 			$json['error'] = sprintf($this->language->get('error_open_basedir'), $required);
 		}
 
@@ -222,5 +192,43 @@ class Step2 extends \Opencart\System\Engine\Controller {
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Get Open Basedir Required
+	 *
+	 * The parent directory of the OpenCart install, which open_basedir must allow.
+	 *
+	 * @return string
+	 */
+	private function getOpenBasedirRequired(): string {
+		$directory = rtrim(str_replace('\\', '/', DIR_OPENCART), '/');
+
+		return substr($directory, 0, (int)strrpos($directory, '/')) . '/';
+	}
+
+	/**
+	 * Is Open Basedir Allowed
+	 *
+	 * @param string $required
+	 *
+	 * @return bool true when open_basedir is not set or one of its entries contains the required directory
+	 */
+	private function isOpenBasedirAllowed(string $required): bool {
+		$open_basedir = (string)ini_get('open_basedir');
+
+		if ($open_basedir === '') {
+			return true;
+		}
+
+		foreach (explode(PATH_SEPARATOR, $open_basedir) as $directory) {
+			$directory = str_replace('\\', '/', trim($directory));
+
+			if ($directory !== '' && str_starts_with($required, rtrim($directory, '/') . '/')) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 }
