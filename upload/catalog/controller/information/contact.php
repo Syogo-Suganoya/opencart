@@ -42,7 +42,8 @@ class Contact extends \Opencart\System\Engine\Controller {
 
 		$data['store'] = $this->config->get('config_name');
 		$data['address'] = nl2br($this->config->get('config_address'));
-		$data['map'] = 'https://maps.google.com/maps?q=' . urlencode(str_replace("\n", "\s", $this->config->get('config_address'))) . '&hl=' . $this->config->get('config_language') . '&t=m&z=15';
+		// Google Maps URLs API: https://developers.google.com/maps/documentation/urls/get-started
+		$data['map'] = 'https://www.google.com/maps/search/?api=1&query=' . urlencode((string)preg_replace('/\s*\R\s*/', ', ', trim((string)$this->config->get('config_address'))));
 
 		// Captcha
 		$this->load->model('setting/extension');
