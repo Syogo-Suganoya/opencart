@@ -33,6 +33,21 @@ class Error extends \Opencart\System\Engine\Controller {
 			return false;
 		}
 
+		// Deprecation notices are logged (and displayed if enabled) but must not interrupt the request
+		if ($code === E_DEPRECATED || $code === E_USER_DEPRECATED) {
+			$message = 'PHP Deprecated: ' . $message . ' in ' . $file . ' on line ' . $line;
+
+			if ($this->config->get('config_error_log')) {
+				$this->log->write($message);
+			}
+
+			if ($this->config->get('config_error_display')) {
+				echo $message;
+			}
+
+			return true;
+		}
+
 		throw new \ErrorException($message, 0, $code, $file, $line);
 	}
 

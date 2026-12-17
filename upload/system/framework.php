@@ -34,10 +34,25 @@ $log = new \Opencart\System\Library\Log($config->get('error_filename'));
 $registry->set('log', $log);
 
 // Error Handler
-set_error_handler(function(int $code, string $message, string $file, int $line) {
+set_error_handler(function(int $code, string $message, string $file, int $line) use ($log, $config) {
 	// error suppressed with @
 	if (!(error_reporting() & $code)) {
 		return false;
+	}
+
+	// Deprecation notices are logged (and displayed if enabled) but must not interrupt the request
+	if ($code === E_DEPRECATED || $code === E_USER_DEPRECATED) {
+		$message = 'PHP Deprecated: ' . $message . ' in ' . $file . ' on line ' . $line;
+
+		if ($config->get('error_log')) {
+			$log->write($message);
+		}
+
+		if ($config->get('error_display')) {
+			echo $message;
+		}
+
+		return true;
 	}
 
 	throw new \ErrorException($message, 0, $code, $file, $line);
