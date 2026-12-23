@@ -185,7 +185,7 @@ class CustomerOrder extends \Opencart\System\Engine\Controller {
 		$data['total'] = $customer_total;
 		$data['page'] = $page;
 		$data['limit'] = $this->config->get('config_pagination_admin');
-		$data['pagination'] = $this->url->link('extension/opencart/report/customer_order.list', 'user_token=' . $this->session->data['user_token'] . '&code=customer_order' . $url . '&page={page}');
+		$data['pagination'] = $this->url->link('extension/opencart/report/customer_order.list', 'user_token=' . $this->session->data['user_token'] . '&code=customer_order' . ($url ? '&' . $url : '') . '&page={page}');
 
 		$data['results'] = sprintf($this->language->get('text_pagination'), ($customer_total) ? (($page - 1) * $this->config->get('config_pagination')) + 1 : 0, ((($page - 1) * $this->config->get('config_pagination')) > ($customer_total - $this->config->get('config_pagination'))) ? $customer_total : ((($page - 1) * $this->config->get('config_pagination')) + $this->config->get('config_pagination')), $customer_total, ceil($customer_total / $this->config->get('config_pagination')));
 

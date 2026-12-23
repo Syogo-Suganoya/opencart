@@ -187,7 +187,7 @@ class CustomerActivity extends \Opencart\System\Engine\Controller {
 		$data['total'] = $activity_total;
 		$data['page'] = $page;
 		$data['limit'] = $this->config->get('config_pagination_admin');
-		$data['pagination'] = $this->url->link('extension/opencart/report/customer_activity.list', 'user_token=' . $this->session->data['user_token'] . '&code=customer_activity' . $url . '&page={page}');
+		$data['pagination'] = $this->url->link('extension/opencart/report/customer_activity.list', 'user_token=' . $this->session->data['user_token'] . '&code=customer_activity' . ($url ? '&' . $url : '') . '&page={page}');
 
 		$data['results'] = sprintf($this->language->get('text_pagination'), ($activity_total) ? (($page - 1) * $this->config->get('config_pagination')) + 1 : 0, ((($page - 1) * $this->config->get('config_pagination')) > ($activity_total - $this->config->get('config_pagination'))) ? $activity_total : ((($page - 1) * $this->config->get('config_pagination')) + $this->config->get('config_pagination')), $activity_total, ceil($activity_total / $this->config->get('config_pagination')));
 

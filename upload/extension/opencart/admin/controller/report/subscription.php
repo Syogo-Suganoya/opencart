@@ -202,7 +202,7 @@ class Subscription extends \Opencart\System\Engine\Controller {
 		$data['total'] = $subscription_total;
 		$data['page'] = $page;
 		$data['limit'] = $this->config->get('config_pagination_admin');
-		$data['pagination'] = $this->url->link('extension/opencart/report/subscription', 'user_token=' . $this->session->data['user_token'] . '&code=sale_tax' . $url . '&page={page}');
+		$data['pagination'] = $this->url->link('extension/opencart/report/subscription.list', 'user_token=' . $this->session->data['user_token'] . '&code=subscription' . ($url ? '&' . $url : '') . '&page={page}');
 
 		$data['results'] = sprintf($this->language->get('text_pagination'), ($subscription_total) ? (($page - 1) * $this->config->get('config_pagination')) + 1 : 0, ((($page - 1) * $this->config->get('config_pagination')) > ($subscription_total - $this->config->get('config_pagination'))) ? $subscription_total : ((($page - 1) * $this->config->get('config_pagination')) + $this->config->get('config_pagination')), $subscription_total, ceil($subscription_total / $this->config->get('config_pagination')));
 
