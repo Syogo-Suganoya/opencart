@@ -62,7 +62,8 @@ class Twig {
 	 * @return string
 	 */
 	public function render(string $filename, array $data = [], string $code = ''): string {
-		$file = $this->directory . $filename . '.twig';
+		$directory = $this->directory;
+		$file = $directory . $filename . '.twig';
 
 		/*
 		 * FYI: To all the Twig lovers out there!
@@ -86,18 +87,26 @@ class Twig {
 			}
 
 			if (isset($this->path[$namespace])) {
-				$file = $this->path[$namespace] . substr($filename, strlen($namespace) + 1) . '.twig';
+				$directory = $this->path[$namespace];
+				$file = $directory . substr($filename, strlen($namespace) + 1) . '.twig';
 			}
 		}
 
-		// We have to remove the root web directory.
-		$file = substr($file, strlen($this->root) + 1);
+		$loader = $this->loader;
+
+		if (str_starts_with($file, $this->root . '/')) {
+			// We have to remove the root web directory.
+			$file = substr($file, strlen($this->root) + 1);
+		} else {
+			// The template is outside the root web directory, e.g. when admin is on a separate domain.
+			$file = substr($file, strlen($directory));
+
+			$loader = new \Twig\Loader\FilesystemLoader($directory, $this->root);
+		}
 
 		if ($code) {
 			// render from modified template code
 			$loader = new \Twig\Loader\ArrayLoader([$file => $code]);
-		} else {
-			$loader = $this->loader;
 		}
 
 		try {
