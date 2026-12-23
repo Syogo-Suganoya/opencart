@@ -105,7 +105,7 @@ class Shipping extends \Opencart\System\Engine\Controller {
 			// Zone
 			$this->load->model('localisation/zone');
 
-			$zone_info = $this->model_localisation_zone->getZone($post_info['zone_id']);
+			$zone_info = $this->model_localisation_zone->getZone((int)$post_info['zone_id']);
 
 			if ($zone_info) {
 				$zone = $zone_info['name'];
@@ -126,7 +126,7 @@ class Shipping extends \Opencart\System\Engine\Controller {
 				'iso_code_3' => $iso_code_3
 			];
 
-			$this->tax->setShippingAddress($post_info['country_id'], $post_info['zone_id']);
+			$this->tax->setShippingAddress((int)$post_info['country_id'], (int)$post_info['zone_id']);
 
 			// Shipping Methods
 			$this->load->model('checkout/shipping_method');
