@@ -604,7 +604,8 @@ class Customer extends \Opencart\System\Engine\Model {
 	 * $token_info = $this->model_account_customer->getTokenByCode($code);
 	 */
 	public function getTokenByCode(string $code): array {
-		$this->db->query("DELETE FROM `" . DB_PREFIX . "customer_token` WHERE DATE_ADD(`date_added`, INTERVAL 10 MINUTE) < NOW()");
+		// Password reset links are sent by email, so allow 60 minutes for them. All other tokens expire after 10 minutes.
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "customer_token` WHERE DATE_ADD(`date_added`, INTERVAL IF(`type` = 'password', 60, 10) MINUTE) < NOW()");
 
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "customer_token` `ct` LEFT JOIN `" . DB_PREFIX . "customer` `c` ON (`ct`.`customer_id` = `c`.`customer_id`) WHERE `ct`.`code` = '" . $this->db->escape($code) . "'");
 
