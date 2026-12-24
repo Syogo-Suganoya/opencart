@@ -196,7 +196,8 @@ class Category extends \Opencart\System\Engine\Model {
 		// Build new category path and keywords based on parent
 		foreach ($data['category_seo_url'] as $store_id => $language) {
 			foreach ($language as $language_id => $keyword) {
-				if ($path_parent) {
+				// Parent category might not have a keyword
+				if (isset($keywords_parent[$store_id][$language_id])) {
 					$keyword = implode('/', [$keywords_parent[$store_id][$language_id], $keyword]);
 				}
 
@@ -216,10 +217,23 @@ class Category extends \Opencart\System\Engine\Model {
 
 		foreach ($results as $result) {
 			// Replace path with new parents
-			$path = implode('_', [$path_new, substr($result['value'], strlen($path_old) + 1)]);
+			$path_child = substr($result['value'], strlen($path_old) + 1);
+
+			$path = implode('_', [$path_new, $path_child]);
 
 			// Replace keyword with new parents
-			$keyword = implode('/', [$seo_urls[$result['store_id']][$result['language_id']][$path_new], oc_substr($result['keyword'], oc_strlen($keywords_old[$result['store_id']][$result['language_id']]) + 1)]);
+			$keyword = $result['keyword'];
+
+			if (isset($keywords_old[$result['store_id']][$result['language_id']])) {
+				$keyword = oc_substr($keyword, oc_strlen($keywords_old[$result['store_id']][$result['language_id']]) + 1);
+			} else {
+				// No old keyword to remove, so only keep the keywords of the child categories
+				$keyword = implode('/', array_slice(explode('/', $keyword), -count(explode('_', $path_child))));
+			}
+
+			if (isset($seo_urls[$result['store_id']][$result['language_id']][$path_new])) {
+				$keyword = implode('/', [$seo_urls[$result['store_id']][$result['language_id']][$path_new], $keyword]);
+			}
 
 			$seo_urls[$result['store_id']][$result['language_id']][$path] = $keyword;
 
