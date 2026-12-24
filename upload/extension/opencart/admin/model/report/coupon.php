@@ -39,11 +39,11 @@ class Coupon extends \Opencart\System\Engine\Model {
 		$sql .= " GROUP BY `ch`.`coupon_id` ORDER BY `total` DESC";
 
 		if (isset($data['start']) || isset($data['limit'])) {
-			if ($data['start'] < 0) {
+			if (!isset($data['start']) || $data['start'] < 0) {
 				$data['start'] = 0;
 			}
 
-			if ($data['limit'] < 1) {
+			if (!isset($data['limit']) || $data['limit'] < 1) {
 				$data['limit'] = 20;
 			}
 
