@@ -80,7 +80,7 @@ $('#button-filter').on('click', function() {
         url += '&filter_ip=' + encodeURIComponent(filter_ip);
     }
 
-    $('#customer-searc').load('index.php?route=extension/opencart/report/customer_search.list&user_token={{ user_token }}' + url);
+    $('#customer-search').load('index.php?route=extension/opencart/report/customer_search.list&user_token={{ user_token }}' + url);
 });
 
 $('#input-customer').autocomplete({
