@@ -128,7 +128,7 @@ class Shipping extends \Opencart\System\Engine\Controller {
 				'iso_code_3' => $iso_code_3
 			];
 
-			$this->tax->setShippingAddress($post_info['country_id'], $post_info['zone_id']);
+			$this->tax->setShippingAddress((int)$post_info['country_id'], (int)$post_info['zone_id']);
 
 			// Shipping Methods
 			$this->load->model('checkout/shipping_method');
