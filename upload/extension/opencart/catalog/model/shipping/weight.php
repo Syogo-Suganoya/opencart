@@ -29,7 +29,7 @@ class Weight extends \Opencart\System\Engine\Model {
 
 		foreach ($geo_zones as $result) {
 			if ($this->config->get('shipping_weight_' . $result['geo_zone_id'] . '_status')) {
-				$match = $this->model_localisation_geo_zone->getGeoZone($result['geo_zone_id'], $address['country_id'], $address['zone_id']);
+				$match = $this->model_localisation_geo_zone->getGeoZone((int)$result['geo_zone_id'], (int)$address['country_id'], (int)$address['zone_id']);
 
 				$status = (bool)$match;
 			} else {
